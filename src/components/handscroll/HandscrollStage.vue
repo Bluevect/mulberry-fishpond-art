@@ -11,34 +11,35 @@
 
 import { ref, type Component } from 'vue'
 
-import type { Chapter, MediaSpec } from '@/data/chapters'
+import type { Chapter } from '@/data/chapters'
+import type { FieldNote } from '@/data/story'
 import { useHandscrollProgress } from '@/composables/useHandscrollProgress'
 
-import MediaLightbox from '@/components/handscroll/MediaLightbox.vue'
 import OnboardingHint from '@/components/handscroll/OnboardingHint.vue'
 import PaperTexture from '@/components/handscroll/PaperTexture.vue'
 import ProgressRail from '@/components/handscroll/ProgressRail.vue'
 import ScrollRoller from '@/components/handscroll/ScrollRoller.vue'
 import SealMark from '@/components/handscroll/SealMark.vue'
+import StoryNoteDialog from '@/components/handscroll/StoryNoteDialog.vue'
 
 import ChapterColophon from '@/components/handscroll/chapters/ChapterColophon.vue'
 import ChapterCycle from '@/components/handscroll/chapters/ChapterCycle.vue'
-import ChapterOpening from '@/components/handscroll/chapters/ChapterOpening.vue'
-import ChapterStorm from '@/components/handscroll/chapters/ChapterStorm.vue'
+import ChapterData from '@/components/handscroll/chapters/ChapterData.vue'
+import ChapterPainting from '@/components/handscroll/chapters/ChapterPainting.vue'
 
 /**
  * 章节 id → 版式组件。
  * 每一页的排版是各自写的，舞台只负责把数据塞进去、把点击事件接住。
  */
 const CHAPTER_VIEWS: Record<string, Component> = {
-  opening: ChapterOpening,
-  storm: ChapterStorm,
-  cycle: ChapterCycle,
+  painting: ChapterPainting,
+  data: ChapterData,
+  ecology: ChapterCycle,
   colophon: ChapterColophon,
 }
 
 function chapterView(id: string): Component {
-  return CHAPTER_VIEWS[id] ?? ChapterOpening
+  return CHAPTER_VIEWS[id] ?? ChapterPainting
 }
 
 const props = defineProps<{
@@ -50,15 +51,15 @@ const stageEl = ref<HTMLElement | null>(null)
 const bandEl = ref<HTMLElement | null>(null)
 const stripEl = ref<HTMLElement | null>(null)
 
-/** 当前弹窗里的图；null 表示弹窗关闭。 */
-const activeMedia = ref<MediaSpec | null>(null)
+/** 当前弹窗里的图注；null 表示弹窗关闭。 */
+const activeNote = ref<FieldNote | null>(null)
 
-function openMedia(media: MediaSpec): void {
-  activeMedia.value = media
+function openNote(note: FieldNote): void {
+  activeNote.value = note
 }
 
-function closeMedia(): void {
-  activeMedia.value = null
+function closeNote(): void {
+  activeNote.value = null
 }
 
 const { activeIndex, reducedMotion } = useHandscrollProgress(
@@ -95,7 +96,7 @@ const { activeIndex, reducedMotion } = useHandscrollProgress(
                 :chapter="chapter"
                 :index="index"
                 :active="index === activeIndex"
-                @open-media="openMedia"
+                @open-note="openNote"
               />
             </div>
             <PaperTexture class="handscroll__texture" />
@@ -121,9 +122,9 @@ const { activeIndex, reducedMotion } = useHandscrollProgress(
     <!-- 首次进入的阅读提示：收起时是左上角一枚说明图标 -->
     <OnboardingHint />
 
-    <!-- 图片说明弹窗：挂在根节点上（不在 stage 里），
-         这样 position: fixed 不受舞台的 overflow 影响，又能继承主题色变量 -->
-    <MediaLightbox :media="activeMedia" @close="closeMedia" />
+    <!-- 图注弹窗：挂在根节点上（不在 stage 里），
+         这样 position: fixed 不受舞台的 overflow 影响，又能继承主题色变量。 -->
+    <StoryNoteDialog :note="activeNote" @close="closeNote" />
   </section>
 </template>
 

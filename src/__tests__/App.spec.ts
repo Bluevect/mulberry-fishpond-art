@@ -6,12 +6,12 @@ import App from '../App.vue'
 import ScrollStoryView from '../views/ScrollStoryView.vue'
 
 /**
- * 冒烟测试：根路由能挂上长卷舞台，四页版式与内容都渲染出来。
+ * 冒烟测试：根路由能挂上长卷舞台，连续画卷、数据图、循环模型和卷尾题跋都渲染出来。
  * 内容（图与文字）写在各自的页面组件里，所以这里从渲染结果反查，
  * 而不是去 datasource 里查（data/chapters.ts 只有骨架参数）。
  */
 describe('App', () => {
-  it('根路由渲染长卷舞台与四页内容', async () => {
+  it('根路由渲染连续画卷、数据图、循环模型与竖排卷尾', async () => {
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [{ path: '/', name: 'handscroll', component: ScrollStoryView }],
@@ -24,30 +24,39 @@ describe('App', () => {
 
     expect(wrapper.find('section.handscroll').exists()).toBe(true)
 
-    // 每一页都是各自独立的版式组件，舞台负责按 id 分发
+    // 画卷、数据录、生态转换与卷尾各占一段，舞台负责按 id 分发
     const pages = wrapper.findAll('section.chapter')
     expect(pages).toHaveLength(4)
-    for (const id of ['opening', 'storm', 'cycle', 'colophon']) {
+    for (const id of ['painting', 'data', 'ecology', 'colophon']) {
       expect(wrapper.find(`[data-chapter="${id}"]`).exists()).toBe(true)
     }
 
-    // 每页都有一块正文，且至少两个自然段
+    // 图片中间不再插入正文，只在卷尾保留一块竖排题跋
     const textBlocks = wrapper.findAll('.chapter-text')
-    expect(textBlocks).toHaveLength(4)
-    for (const block of textBlocks) {
-      expect(block.findAll('p').length).toBeGreaterThanOrEqual(2)
-      expect(block.text().length).toBeGreaterThan(40)
-    }
+    expect(textBlocks).toHaveLength(1)
+    expect(textBlocks[0]?.classes()).toContain('chapter-text--vertical')
+    expect(textBlocks[0]?.findAll('p').length).toBeGreaterThanOrEqual(2)
+    expect(textBlocks[0]?.text().length).toBeGreaterThan(40)
 
-    // 三张可点击的图（壹 / 贰 / 肆 各一张；叁 是 canvas 循环动画）
-    expect(wrapper.findAll('.scroll-image')).toHaveLength(3)
+    // 三张实景图合成一块画布，图上保留可点击点位
+    expect(wrapper.findAll('.painting__canvas')).toHaveLength(1)
+    expect(wrapper.findAll('.painting__hotspot')).toHaveLength(4)
 
-    // 叁 的循环动画与四个节点小签
+    // 第二段是 ECharts 数据录
+    expect(wrapper.find('.climate-chart__canvas').exists()).toBe(true)
+    expect(wrapper.text()).toContain('研究示意值')
+
+    // 第三段是保留的桑基鱼塘循环 canvas 交互
     expect(wrapper.find('.cycle-canvas__art').exists()).toBe(true)
     expect(wrapper.findAll('.cycle-canvas__chip')).toHaveLength(4)
+    expect(wrapper.text()).toContain('桑叶养蚕 · 蚕沙喂鱼 · 塘泥肥桑')
 
     // 首次进入的引导：左上角常驻一枚说明图标
     expect(wrapper.find('.onboarding__button').exists()).toBe(true)
+
+    await wrapper.get('.painting__hotspot').trigger('click')
+    expect(wrapper.find('.field-note').exists()).toBe(true)
+    expect(wrapper.text()).toContain('岛由水养，也由水围')
 
     wrapper.unmount()
   })

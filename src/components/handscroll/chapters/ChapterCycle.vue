@@ -2,53 +2,91 @@
 import type { Chapter } from '@/data/chapters'
 
 import ChapterShell from '../ChapterShell.vue'
-import ChapterText from '../ChapterText.vue'
 import CycleCanvas from '../CycleCanvas.vue'
-
-/**
- * 叁 · 断链与桑基
- *
- * 先讲断在哪儿，再讲它本来怎么转起来。
- * 右边不再是那张风格不合的循环图，而是用 canvas 画的循环动画：
- * 桑 → 蚕 → 鱼 → 泥 → 桑，粒子顺着环流，点一下看这一环是什么意思。
- */
-const text: readonly string[] = [
-  '桑基鱼塘断在哪儿？断在桑不值钱、蚕没人养、泥不再还田；也断在年轻人一批批离开塘基。链条不是一天断的，是一环一环松掉的。',
-  '塘基撂荒，塘泥外运，循环就断了一环。断掉的不是某一种作物，而是系统里彼此兜底的那几层：没有桑，蚕就没有饲料；没有泥，基就瘦。',
-  '单点的系统，经不起一次极端：一塘水、一季鱼、一场风。脆弱，往往不是天灾造成的，而是结构里少了一层。',
-  '桑叶养蚕，蚕沙喂鱼，塘泥肥桑。三个简单的动作，把种植与养殖串成一个闭环：桑吃土，蚕吃桑，鱼吃蚕沙，泥回到基上，几百年不散。',
-  '基是缓冲，挡住了水，也留住了土；塘是容器，接住了雨，也养住了鱼。冗余，就是它的余地——多一道基，就少一分被一次极端打倒的风险。',
-  '循环不是复古，是把冗余重新装回系统。多一层塘基，就多一分缓过来的可能，也多一分灾后重启的底气；老办法里藏着今天的答案。',
-]
 
 defineProps<{ chapter: Chapter; index: number; active?: boolean }>()
 </script>
 
 <template>
   <ChapterShell :chapter="chapter" :index="index" :active="active">
-    <div class="cycle">
-      <ChapterText class="cycle__text" :text="text" />
-      <CycleCanvas class="cycle__diagram" />
+    <div class="ecology">
+      <div class="ecology__heading">
+        <span class="ecology__kicker">桑基鱼塘</span>
+        <span class="ecology__rule" aria-hidden="true" />
+        <span class="ecology__nodes">生态循环交互图</span>
+        <span class="ecology__note">桑叶养蚕 · 蚕沙喂鱼 · 塘泥肥桑</span>
+      </div>
+      <CycleCanvas class="ecology__diagram" />
     </div>
   </ChapterShell>
 </template>
 
 <style scoped>
-.cycle {
+.ecology {
   display: grid;
-  grid-template-columns: minmax(320px, 600px) minmax(0, 1fr);
-  gap: clamp(24px, 3.4vw, 72px);
-  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(18px, 2.8vw, 48px);
   height: 100%;
-  padding: clamp(16px, 3.4vh, 44px) clamp(18px, 3.4vw, 64px);
+  padding: clamp(26px, 4.8vh, 58px) clamp(28px, 3.6vw, 68px);
 }
 
-.cycle__text {
-  justify-self: start;
-}
-
-.cycle__diagram {
-  align-self: stretch;
+.ecology__heading {
+  display: flex;
+  align-items: flex-start;
+  height: 100%;
   min-height: 0;
+  padding: clamp(8px, 2vh, 24px) 0 clamp(36px, 7vh, 72px);
+  box-sizing: border-box;
+  overflow: hidden;
+  font-family: var(--font-kai);
+}
+
+.ecology__kicker {
+  font-size: clamp(1.3rem, 2.1vw, 2rem);
+  letter-spacing: 0.2em;
+  color: var(--ink);
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+
+.ecology__rule {
+  width: 1px;
+  height: clamp(72px, 13vh, 130px);
+  margin: 1em 0.85em;
+  background: var(--seal);
+  opacity: 0.72;
+}
+
+.ecology__nodes {
+  font-size: clamp(0.72rem, 0.9vw, 0.86rem);
+  letter-spacing: 0.16em;
+  color: var(--ink-soft);
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+
+.ecology__note {
+  margin-left: clamp(8px, 0.9vw, 16px);
+  font-size: clamp(0.68rem, 0.82vw, 0.78rem);
+  letter-spacing: 0.12em;
+  color: color-mix(in oklab, var(--ink-soft) 78%, transparent);
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+
+.ecology__diagram {
+  min-width: 0;
+  min-height: 0;
+}
+
+@media (max-width: 720px) {
+  .ecology {
+    gap: 12px;
+    padding: 24px 20px 24px 12px;
+  }
+
+  .ecology__heading {
+    padding-bottom: 32px;
+  }
 }
 </style>

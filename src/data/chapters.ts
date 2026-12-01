@@ -49,49 +49,39 @@ export interface Chapter {
 
 /** 「灾后灰蓝」——卷首，风雨未至或刚过。 */
 const STORM: Palette = {
-  paper: '#c5cfd2',
-  paperDeep: '#a3b0b6',
-  wash: '#5d707b',
-  ink: '#16232a',
-  inkSoft: '#3f515a',
-  line: '#6c7d84',
-}
-
-/** 水浸：全卷最暗的一段，墨色压到最低。 */
-const FLOOD: Palette = {
-  paper: '#adbac1',
-  paperDeep: '#84959d',
-  wash: '#3d4f5c',
-  ink: '#0d1920',
-  inkSoft: '#2f424c',
-  line: '#5d6e76',
+  paper: '#d5cdb8',
+  paperDeep: '#aaa38d',
+  wash: '#5c6660',
+  ink: '#20251f',
+  inkSoft: '#4b5349',
+  line: '#807b65',
 }
 
 /** 桑基：桑叶绿开始占据画面。 */
 const MULBERRY: Palette = {
-  paper: '#cbd6b8',
-  paperDeep: '#a3b18b',
-  wash: '#4f6f45',
-  ink: '#172413',
-  inkSoft: '#3a4d2f',
-  line: '#78895e',
+  paper: '#ced2b3',
+  paperDeep: '#a7ad88',
+  wash: '#53634b',
+  ink: '#1a251c',
+  inkSoft: '#3e4d39',
+  line: '#7b8566',
 }
 
 /** 卷尾：桑基翠绿 + 暖绢，作为落款处的收束。 */
 const COLOPHON: Palette = {
-  paper: '#d7dcc0',
-  paperDeep: '#b2bd93',
-  wash: '#5a7a48',
-  ink: '#1b2a15',
-  inkSoft: '#405134',
-  line: '#86966a',
+  paper: '#ddd4b8',
+  paperDeep: '#b7ad8d',
+  wash: '#5f704e',
+  ink: '#20271a',
+  inkSoft: '#48503a',
+  line: '#8a896e',
 }
 
 export const chapters: readonly Chapter[] = [
-  { id: 'opening', ordinal: '壹', span: 124, tone: 0, palette: STORM },
-  { id: 'storm', ordinal: '贰', span: 140, tone: 0.12, palette: FLOOD },
-  { id: 'cycle', ordinal: '叁', span: 150, tone: 0.72, palette: MULBERRY },
-  { id: 'colophon', ordinal: '肆', span: 96, tone: 1, palette: COLOPHON },
+  { id: 'painting', ordinal: '壹', span: 268, tone: 0, palette: STORM },
+  { id: 'data', ordinal: '贰', span: 108, tone: 0.58, palette: MULBERRY },
+  { id: 'ecology', ordinal: '叁', span: 116, tone: 0.78, palette: MULBERRY },
+  { id: 'colophon', ordinal: '肆', span: 76, tone: 1, palette: COLOPHON },
 ]
 
 /** 每章中心在整卷中的归一化位置（0 → 1），供色温插值使用。 */

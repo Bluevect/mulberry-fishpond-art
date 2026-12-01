@@ -116,29 +116,27 @@ interface Palette {
 }
 
 const FALLBACK_PALETTE: Palette = {
-  paper: '#c5cfd2',
-  paperDeep: '#a3b0b6',
-  wash: '#5d707b',
-  ink: '#16232a',
-  inkSoft: '#3f515a',
-  line: '#6c7d84',
+  paper: '#d5cdb8',
+  paperDeep: '#aaa38d',
+  wash: '#5c6660',
+  ink: '#20251f',
+  inkSoft: '#4b5349',
+  line: '#807b65',
   seal: '#a8342c',
 }
 
-const SERIF = '"Source Han Serif SC", "Noto Serif SC", "Songti SC", STSong, serif'
+const SERIF = '"魏晋楷体", "WeiBei", "STKaiti", "KaiTi", "Kaiti SC", "Noto Serif SC", serif'
 
 const rootEl = ref<HTMLDivElement | null>(null)
 const canvasEl = ref<HTMLCanvasElement | null>(null)
 
-const hoveredKey = ref<string | null>(null)
 const selectedKey = ref<string | null>(null)
 
 const caption = computed(() => {
-  const key = hoveredKey.value ?? selectedKey.value
-  return NODES.find((node) => node.key === key)?.caption ?? DEFAULT_CAPTION
+  return NODES.find((node) => node.key === selectedKey.value)?.caption ?? DEFAULT_CAPTION
 })
 
-const activeKey = computed(() => hoveredKey.value ?? selectedKey.value)
+const activeKey = computed(() => selectedKey.value)
 
 interface Metrics {
   width: number
@@ -584,13 +582,8 @@ function nodeAtPoint(clientX: number, clientY: number): CycleNode | null {
 
 function handlePointerMove(event: PointerEvent): void {
   const node = nodeAtPoint(event.clientX, event.clientY)
-  hoveredKey.value = node?.key ?? null
   const canvas = canvasEl.value
   if (canvas) canvas.style.cursor = node ? 'pointer' : 'default'
-}
-
-function handlePointerLeave(): void {
-  hoveredKey.value = null
 }
 
 function handleClick(event: MouseEvent): void {
@@ -655,7 +648,6 @@ onBeforeUnmount(() => {
       class="cycle-canvas__art"
       aria-hidden="true"
       @pointermove="handlePointerMove"
-      @pointerleave="handlePointerLeave"
       @click="handleClick"
     />
 
@@ -669,10 +661,6 @@ onBeforeUnmount(() => {
         :aria-pressed="selectedKey === node.key"
         :aria-label="node.label"
         @click="selectNode(node.key)"
-        @pointerenter="hoveredKey = node.key"
-        @pointerleave="hoveredKey = null"
-        @focus="hoveredKey = node.key"
-        @blur="hoveredKey = null"
       >
         {{ node.char }}
       </button>

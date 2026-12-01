@@ -42,6 +42,22 @@ describe('CycleCanvas', () => {
     spy.mockRestore()
   })
 
+  it('悬停只高亮，不切换说明；点击后才切换', async () => {
+    const { wrapper, spy } = mountCanvas()
+    const chips = wrapper.findAll('.cycle-canvas__chip')
+
+    await chips[0]?.trigger('pointerenter')
+    expect(wrapper.get('.cycle-canvas__caption').text()).toContain('桑叶养蚕')
+    expect(chips[0]?.classes()).not.toContain('cycle-canvas__chip--active')
+
+    await chips[0]?.trigger('click')
+    expect(wrapper.get('.cycle-canvas__caption').text()).toContain('桑基种桑')
+    expect(chips[0]?.classes()).toContain('cycle-canvas__chip--active')
+
+    wrapper.unmount()
+    spy.mockRestore()
+  })
+
   it('点另一环会切换选中项', async () => {
     const { wrapper, spy } = mountCanvas()
     const chips = wrapper.findAll('.cycle-canvas__chip')

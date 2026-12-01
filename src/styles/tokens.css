@@ -13,8 +13,11 @@
 :root {
   color-scheme: light;
 
-  /* ---- 字体：尽量使用系统自带的宋/楷，避免网络字体闪烁 ---- */
-  --font-serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+  /* ---- 字体：优先魏晋楷体，缺失时退回系统楷体，避免网络字体闪烁 ---- */
+  --font-kai:
+    '魏晋楷体', 'WeiBei', 'STKaiti', 'KaiTi', 'Kaiti SC', 'FZKai-Z03', 'Noto Serif SC',
+    'Source Han Serif SC', serif;
+  --font-serif: var(--font-kai);
 
   /* ---- 长卷骨架尺度 ---- */
   /* 画带（绢面）高度。放得太满会失去「展卷于案」的呼吸感。 */
@@ -37,12 +40,12 @@
   --rail-inset: clamp(12px, 2vw, 34px);
 
   /* ---- 主题色：初始值 = 灾后灰蓝（第一章） ---- */
-  --paper: #c5cfd2;
-  --paper-deep: #a3b0b6;
-  --wash: #5d707b;
-  --ink: #16232a;
-  --ink-soft: #3f515a;
-  --line: #6c7d84;
+  --paper: #d5cdb8;
+  --paper-deep: #aaa38d;
+  --wash: #5c6660;
+  --ink: #20251f;
+  --ink-soft: #4b5349;
+  --line: #807b65;
   /* 朱砂：全卷恒定的印章色，不参与冷暖过渡 */
   --seal: #a8342c;
   /* 绫边：暖白，作为冷暖两极之间的中性色 */
