@@ -49,12 +49,12 @@ export interface Chapter {
 
 /** 「灾后灰蓝」——卷首，风雨未至或刚过。 */
 const STORM: Palette = {
-  paper: '#d5cdb8',
-  paperDeep: '#aaa38d',
-  wash: '#5c6660',
-  ink: '#20251f',
-  inkSoft: '#4b5349',
-  line: '#807b65',
+  paper: '#cbd2cc',
+  paperDeep: '#a5b0aa',
+  wash: '#53666a',
+  ink: '#1b2628',
+  inkSoft: '#46565a',
+  line: '#778387',
 }
 
 /** 桑基：桑叶绿开始占据画面。 */
@@ -84,7 +84,7 @@ export const chapters: readonly Chapter[] = [
   { id: 'colophon', ordinal: '肆', span: 76, tone: 1, palette: COLOPHON },
 ]
 
-/** 每章中心在整卷中的归一化位置（0 → 1），供色温插值使用。 */
+/** 每章中心在整卷中的归一化位置（0 → 1），供版式定位与测试使用。 */
 export function chapterCenters(list: readonly Chapter[] = chapters): number[] {
   const total = list.reduce((sum, chapter) => sum + chapter.span, 0) || 1
   const centers: number[] = []
@@ -96,6 +96,18 @@ export function chapterCenters(list: readonly Chapter[] = chapters): number[] {
   return centers
 }
 
+/** 每章在整卷中的归一化结束位置（0 → 1），用来定位章界。 */
+export function chapterBoundaries(list: readonly Chapter[] = chapters): number[] {
+  const total = list.reduce((sum, chapter) => sum + chapter.span, 0) || 1
+  const boundaries: number[] = []
+  let cursor = 0
+  for (const chapter of list) {
+    cursor += chapter.span
+    boundaries.push(cursor / total)
+  }
+  return boundaries
+}
+
 export interface Theme {
   palette: Palette
   /** 0 = 灾后灰蓝，1 = 桑基翠绿 */
@@ -105,29 +117,34 @@ export interface Theme {
 /**
  * 根据「当前视口中心在整卷中的位置」求主题色。
  *
- * focus ∈ [0, 1]，0 是卷首、1 是卷尾。相邻两章之间用 smoothstep 过渡，
- * 避免在章节交界处出现生硬的换色。
+ * focus ∈ [0, 1]，0 是卷首、1 是卷尾。过渡带以章界为中心，宽度取相邻两章中
+ * 较窄的一章；长卷章不会把换色拉长，各章交界处的色彩节奏保持一致。
  */
 export function themeAt(focus: number, list: readonly Chapter[] = chapters): Theme {
   const first = list[0]
   if (!first) throw new Error('长卷至少需要一章')
   const last = list[list.length - 1] ?? first
 
-  const centers = chapterCenters(list)
+  const boundaries = chapterBoundaries(list)
+  const total = list.reduce((sum, chapter) => sum + chapter.span, 0) || 1
   const position = clamp(focus)
-  const firstCenter = centers[0] ?? 0
 
-  if (position <= firstCenter) return { palette: first.palette, tone: first.tone }
+  if (list.length === 1) return { palette: first.palette, tone: first.tone }
 
   for (let i = 1; i < list.length; i += 1) {
-    const center = centers[i]
-    const previousCenter = centers[i - 1] ?? 0
+    const boundary = boundaries[i - 1]
     const chapter = list[i]
     const previous = list[i - 1]
-    if (center === undefined || chapter === undefined || previous === undefined) break
-    if (position > center) continue
+    if (boundary === undefined || chapter === undefined || previous === undefined) break
 
-    const t = smoothstep(inverseLerp(previousCenter, center, position))
+    const transitionWidth = Math.min(previous.span, chapter.span) / total
+    const transitionStart = boundary - transitionWidth / 2
+    const transitionEnd = boundary + transitionWidth / 2
+
+    if (position < transitionStart) return { palette: previous.palette, tone: previous.tone }
+    if (position > transitionEnd) continue
+
+    const t = smoothstep(inverseLerp(transitionStart, transitionEnd, position))
     return {
       palette: mixPalette(previous.palette, chapter.palette, t),
       tone: lerp(previous.tone, chapter.tone, t),

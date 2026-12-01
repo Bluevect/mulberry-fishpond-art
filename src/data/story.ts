@@ -27,8 +27,8 @@ export const paintingHotspots: readonly PaintingHotspot[] = [
     kicker: '台风过境',
     title: '风雨一起来时，经验也会失效',
     body: '台风从南海上来，气压先落，塘水先闷。风压掀棚，暴雨灌塘，增氧机停摆与塘水漫基常常同时发生；厄尔尼诺放大的，正是这种极端性。',
-    x: 38,
-    y: 38,
+    x: 48,
+    y: 34,
   },
   {
     id: 'fish-kill',

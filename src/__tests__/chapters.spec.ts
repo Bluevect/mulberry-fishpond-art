@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { chapters, chapterCenters, themeAt } from '../data/chapters'
+import { chapters, chapterBoundaries, chapterCenters, themeAt } from '../data/chapters'
 
 describe('chapters', () => {
   it('每一章的编号、id 唯一', () => {
@@ -37,6 +37,21 @@ describe('chapters', () => {
     }
     expect(themeAt(0).tone).toBe(0)
     expect(themeAt(1).tone).toBe(1)
+  })
+
+  it('每道章界都居中完成相邻两章的中点色', () => {
+    const boundaries = chapterBoundaries()
+
+    for (let index = 1; index < chapters.length; index += 1) {
+      const boundary = boundaries[index - 1] ?? 0
+      const previous = chapters[index - 1]
+      const chapter = chapters[index]
+      expect(previous).toBeDefined()
+      expect(chapter).toBeDefined()
+
+      const midpointTone = ((previous?.tone ?? 0) + (chapter?.tone ?? 0)) / 2
+      expect(themeAt(boundary).tone).toBeCloseTo(midpointTone, 8)
+    }
   })
 
   it('章节中心处取到该章自己的主题色', () => {
