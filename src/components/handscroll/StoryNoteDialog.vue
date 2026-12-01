@@ -148,7 +148,7 @@ onBeforeUnmount(() => {
 }
 
 .field-note__kicker {
-  margin: 0 0 1.1em;
+  margin: 2em 0 1.1em;
   font-family: var(--font-kai);
   font-size: clamp(0.78rem, 1.5vw, 0.92rem);
   letter-spacing: 0.28em;
