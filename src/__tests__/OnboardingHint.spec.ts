@@ -8,6 +8,7 @@ const SEEN_KEY = 'mulberry-handscroll:onboarding-seen'
 describe('OnboardingHint', () => {
   beforeEach(() => {
     window.localStorage.clear()
+    delete document.documentElement.dataset.fullscreenPrompt
   })
 
   it('第一次进入时自动展开说明', async () => {
@@ -61,6 +62,24 @@ describe('OnboardingHint', () => {
     await wrapper.get('[role="dialog"]').trigger('keydown', { key: 'Escape' })
 
     expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+
+    wrapper.unmount()
+    vi.useRealTimers()
+  })
+
+  it('全屏询问打开时，阅读说明会等询问结束后再出现', async () => {
+    vi.useFakeTimers()
+    document.documentElement.dataset.fullscreenPrompt = 'open'
+    const wrapper = mount(OnboardingHint, { props: { openDelay: 10 } })
+
+    await vi.advanceTimersByTimeAsync(20)
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+
+    delete document.documentElement.dataset.fullscreenPrompt
+    await vi.advanceTimersByTimeAsync(240)
+    await Promise.resolve()
+
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(true)
 
     wrapper.unmount()
     vi.useRealTimers()

@@ -21,6 +21,7 @@ import ProgressRail from '@/components/handscroll/ProgressRail.vue'
 import ScrollRoller from '@/components/handscroll/ScrollRoller.vue'
 import SealMark from '@/components/handscroll/SealMark.vue'
 import StoryNoteDialog from '@/components/handscroll/StoryNoteDialog.vue'
+import FullscreenToggle from '@/components/handscroll/FullscreenToggle.vue'
 
 import ChapterColophon from '@/components/handscroll/chapters/ChapterColophon.vue'
 import ChapterCycle from '@/components/handscroll/chapters/ChapterCycle.vue'
@@ -121,6 +122,9 @@ const { activeIndex, reducedMotion } = useHandscrollProgress(
 
     <!-- 首次进入的阅读提示：收起时是左上角一枚说明图标 -->
     <OnboardingHint />
+
+    <!-- 手机端横屏全屏入口 -->
+    <FullscreenToggle />
 
     <!-- 图注弹窗：挂在根节点上（不在 stage 里），
          这样 position: fixed 不受舞台的 overflow 影响，又能继承主题色变量。 -->

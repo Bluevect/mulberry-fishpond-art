@@ -53,6 +53,7 @@ describe('App', () => {
 
     // 首次进入的引导：左上角常驻一枚说明图标
     expect(wrapper.find('.onboarding__button').exists()).toBe(true)
+    expect(wrapper.find('.fullscreen-control__button').exists()).toBe(true)
 
     await wrapper.get('.painting__hotspot').trigger('click')
     expect(wrapper.find('.field-note').exists()).toBe(true)

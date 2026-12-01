@@ -65,12 +65,22 @@ function toggle(): void {
   else void openPanel()
 }
 
-onMounted(() => {
-  if (hasSeen()) return
+function scheduleAutoOpen(delay = props.openDelay): void {
+  if (timer !== null) window.clearTimeout(timer)
   timer = window.setTimeout(() => {
     timer = null
+    // 手机端的全屏询问优先；关闭后再让阅读说明自然出现。
+    if (document.documentElement.dataset.fullscreenPrompt === 'open') {
+      scheduleAutoOpen(220)
+      return
+    }
     void openPanel()
-  }, props.openDelay)
+  }, delay)
+}
+
+onMounted(() => {
+  if (hasSeen()) return
+  scheduleAutoOpen()
 })
 
 onBeforeUnmount(() => {
