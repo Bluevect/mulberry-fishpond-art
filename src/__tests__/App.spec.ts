@@ -45,6 +45,12 @@ describe('App', () => {
     // 第二段是 ECharts 数据录
     expect(wrapper.find('.climate-chart__canvas').exists()).toBe(true)
     expect(wrapper.text()).toContain('研究示意值')
+    expect(wrapper.findAll('.climate-chart__filter')).toHaveLength(4)
+    expect(wrapper.get('.climate-chart__filter--active').text()).toBe('三项合览')
+    await wrapper.get('.climate-chart__filter:nth-child(2)').trigger('click')
+    expect(wrapper.get('.climate-chart__filter:nth-child(2)').attributes('aria-pressed')).toBe(
+      'true',
+    )
 
     // 第三段是保留的桑基鱼塘循环 canvas 交互
     expect(wrapper.find('.cycle-canvas__art').exists()).toBe(true)

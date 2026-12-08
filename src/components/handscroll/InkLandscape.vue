@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { assetUrl } from '@/utils/assets'
+import ReedBank from './ReedBank.vue'
 
 const original = ref(false)
 const failed = ref<number[]>([])
@@ -25,23 +26,35 @@ const scenes = [
           height="106%"
           color-interpolation-filters="sRGB"
         >
-          <feGaussianBlur in="SourceGraphic" stdDeviation="0.65" result="wash" />
+          <feColorMatrix in="SourceGraphic" type="saturate" values="0" result="light" />
+          <feGaussianBlur in="light" stdDeviation="1.3" result="wash" />
+          <!-- 湿墨由实景明度铺开，暗边用邻域明度差勾出，亮处透出纸色。 -->
           <feComponentTransfer in="wash" result="pigment">
-            <feFuncR type="discrete" tableValues="0.13 0.26 0.40 0.56 0.72 0.86 0.96" />
-            <feFuncG type="discrete" tableValues="0.16 0.29 0.43 0.59 0.74 0.87 0.96" />
-            <feFuncB type="discrete" tableValues="0.15 0.27 0.40 0.55 0.68 0.81 0.91" />
+            <feFuncR type="table" tableValues=".035 .08 .19 .37 .62 .85 .97 1" />
+            <feFuncG type="table" tableValues=".05 .12 .24 .43 .66 .87 .98 1" />
+            <feFuncB type="table" tableValues=".055 .11 .22 .38 .59 .82 .95 1" />
           </feComponentTransfer>
+          <feComposite
+            in="light"
+            in2="wash"
+            operator="arithmetic"
+            k2="2.4"
+            k3="-2.4"
+            k4="1"
+            result="outline"
+          />
+          <feBlend in="pigment" in2="outline" mode="multiply" result="brush" />
           <feTurbulence
             type="fractalNoise"
-            baseFrequency="0.035"
+            baseFrequency="0.06 0.12"
             numOctaves="3"
             seed="8"
             result="grain"
           />
           <feDisplacementMap
-            in="pigment"
+            in="brush"
             in2="grain"
-            scale="2.5"
+            scale="4"
             xChannelSelector="R"
             yChannelSelector="G"
           />
@@ -63,6 +76,7 @@ const scenes = [
     </div>
     <div class="ink-landscape__mist" aria-hidden="true" />
     <div class="ink-landscape__water" aria-hidden="true" />
+    <ReedBank v-show="!original" class="ink-landscape__reeds" />
     <button
       class="ink-landscape__toggle"
       type="button"
@@ -105,12 +119,10 @@ const scenes = [
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: url(#landscape-ink) grayscale(0.78) sepia(0.3) contrast(0.88) brightness(1.18);
+  filter: url(#landscape-ink);
   mix-blend-mode: multiply;
-  opacity: 0.88;
-  transition:
-    filter 800ms,
-    opacity 800ms;
+  opacity: 0.96;
+  transition: opacity 400ms;
 }
 .ink-landscape__panorama {
   mix-blend-mode: multiply;
@@ -122,6 +134,19 @@ const scenes = [
 }
 .ink-landscape--original .ink-landscape__panorama {
   mix-blend-mode: normal;
+}
+.ink-landscape--original .ink-landscape__mist,
+.ink-landscape--original .ink-landscape__water {
+  visibility: hidden;
+}
+.ink-landscape__reeds {
+  position: absolute;
+  bottom: 4%;
+  left: 1.5%;
+  width: min(15%, 58vh);
+  height: auto;
+  mix-blend-mode: multiply;
+  pointer-events: none;
 }
 .ink-landscape__mist {
   position: absolute;

@@ -4,7 +4,7 @@ import { computed, type CSSProperties } from 'vue'
 import type { Chapter } from '@/data/chapters'
 
 /**
- * 一页长卷的外壳：宽度、色温、序号水印。
+ * 一页长卷的外壳：宽度与当前章节状态。
  *
  * 里面留一个空槽——每一页的排版由各自的版式组件决定，
  * 这层只负责所有页都必须一致的「卷」的骨架。
@@ -19,21 +19,16 @@ const props = defineProps<{
 const chapterStyle = computed<CSSProperties>(() => ({
   '--chapter-span': `${props.chapter.span}`,
 }))
-
-/** 序号左右交替，避免六页排下来形成呆板的单侧水印。 */
-const ordinalOnLeft = computed(() => props.index % 2 === 1)
 </script>
 
 <template>
   <section
     class="chapter"
-    :class="{ 'chapter--active': active, 'chapter--ordinal-left': ordinalOnLeft }"
+    :class="{ 'chapter--active': active }"
     :style="chapterStyle"
     :data-chapter="chapter.id"
     :data-index="index"
   >
-    <span class="chapter__ordinal" aria-hidden="true">{{ chapter.ordinal }}</span>
-
     <div class="chapter__inner">
       <slot />
     </div>
@@ -61,41 +56,8 @@ const ordinalOnLeft = computed(() => props.index % 2 === 1)
   inset: 0;
 }
 
-/*
- * 序号水印：衬线大字、只在本页亮起（opacity 0.05），压在版式之下。
- * 位置留出边距，尽量不压到正文块。
- */
-.chapter__ordinal {
-  position: absolute;
-  z-index: 0;
-  top: 6%;
-  right: calc(var(--chapter-gutter) * 0.3);
-  font-family: var(--font-serif);
-  font-size: clamp(120px, 22vh, 260px);
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-  opacity: 0;
-  pointer-events: none;
-  user-select: none;
-  transition: opacity 700ms var(--ease-out-soft);
-}
-
-.chapter--active .chapter__ordinal {
-  opacity: 0.05;
-}
-
-.chapter--ordinal-left .chapter__ordinal {
-  top: auto;
-  right: auto;
-  bottom: 4%;
-  left: calc(var(--chapter-gutter) * 0.3);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .chapter,
-  .chapter__ordinal {
+  .chapter {
     transition: none;
   }
 }

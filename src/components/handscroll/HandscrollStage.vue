@@ -47,11 +47,37 @@ const props = defineProps<{
   chapters: readonly Chapter[]
 }>()
 
-function turnScroll(direction: number): void {
-  window.scrollBy({
-    top: direction * window.innerHeight * 0.75,
+const beats: Record<string, { role: string; name: string }> = {
+  painting: { role: '起', name: '入画' },
+  data: { role: '承', name: '风雨' },
+  ecology: { role: '转', name: '循环' },
+  colophon: { role: '合', name: '留白' },
+}
+
+function turnToChapter(index: number): void {
+  const root = rootEl.value
+  const strip = stripEl.value
+  const band = bandEl.value
+  const chapter = strip?.children.item(index)
+  if (!root || !strip || !band || !chapter) return
+  const widths = Array.from(strip.children, (item) => item.getBoundingClientRect().width)
+  const stripWidth = widths.reduce((total, width) => total + width, 0)
+  const paperWidth = band.getBoundingClientRect().width
+  const panDistance = Math.max(0, stripWidth - paperWidth)
+  const center =
+    widths.slice(0, index).reduce((total, width) => total + width, 0) + (widths[index] ?? 0) / 2
+  const pan =
+    panDistance === 0 ? 0 : Math.max(0, Math.min(1, (center - paperWidth / 2) / panDistance))
+  const origin = root.getBoundingClientRect().top + window.scrollY
+  const unroll = window.innerHeight * 0.8
+  window.scrollTo({
+    top: origin + unroll + pan * panDistance * 0.72,
     behavior: reducedMotion.value ? 'instant' : 'smooth',
   })
+}
+
+function turnScroll(direction: number): void {
+  turnToChapter(Math.max(0, Math.min(props.chapters.length - 1, activeIndex.value + direction)))
 }
 
 const rootEl = ref<HTMLElement | null>(null)
@@ -131,7 +157,20 @@ const { activeIndex, reducedMotion } = useHandscrollProgress(
       </div>
       <nav class="handscroll__navigation" aria-label="画卷翻阅">
         <button type="button" aria-label="向卷首翻阅" @click="turnScroll(-1)">←</button>
-        <span>缓缓展卷 <i /> 点朱印 · 读风物</span>
+        <ol>
+          <li v-for="(chapter, index) in chapters" :key="chapter.id">
+            <button
+              type="button"
+              :class="{ 'is-active': index === activeIndex }"
+              :aria-current="index === activeIndex ? 'step' : undefined"
+              :aria-label="`前往${beats[chapter.id]?.name ?? chapter.ordinal}`"
+              @click="turnToChapter(index)"
+            >
+              <span>{{ beats[chapter.id]?.role ?? chapter.ordinal }}</span>
+              <small>{{ beats[chapter.id]?.name }}</small>
+            </button>
+          </li>
+        </ol>
         <button type="button" aria-label="向卷尾翻阅" @click="turnScroll(1)">→</button>
       </nav>
     </div>
@@ -202,7 +241,7 @@ const { activeIndex, reducedMotion } = useHandscrollProgress(
   z-index: 40;
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 18px;
   color: #d8d5bf;
   white-space: nowrap;
 }
@@ -216,22 +255,36 @@ const { activeIndex, reducedMotion } = useHandscrollProgress(
   cursor: pointer;
   font-size: 18px;
 }
+.handscroll__navigation ol {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.handscroll__navigation ol button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: auto;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  font-family: var(--font-kai);
+  font-size: 12px;
+}
+.handscroll__navigation ol button small {
+  opacity: 0.65;
+}
+.handscroll__navigation ol button.is-active {
+  border-color: #d8d5bf66;
+  background: #d8d5bf12;
+  color: #f1e6c5;
+}
 .handscroll__navigation button:hover {
   background: #d8d5bf22;
   border-color: #d8d5bf;
-}
-.handscroll__navigation span {
-  font-size: 11px;
-  letter-spacing: 0.22em;
-  opacity: 0.7;
-}
-.handscroll__navigation i {
-  display: inline-block;
-  width: 26px;
-  height: 1px;
-  vertical-align: middle;
-  background: #d8d5bf66;
-  margin: 0 12px;
 }
 @media (max-width: 720px) {
   .handscroll__location,
@@ -244,6 +297,16 @@ const { activeIndex, reducedMotion } = useHandscrollProgress(
   }
   .handscroll__navigation {
     gap: 12px;
+  }
+  .handscroll__navigation ol {
+    gap: 0;
+  }
+  .handscroll__navigation ol button {
+    padding: 0 6px;
+    font-size: 11px;
+  }
+  .handscroll__navigation ol button small {
+    display: none;
   }
 }
 @media (max-height: 480px) {

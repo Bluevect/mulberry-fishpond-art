@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { BarChart } from 'echarts/charts'
 import {
@@ -22,6 +22,7 @@ echarts.use([
 ])
 
 const chartEl = ref<HTMLElement | null>(null)
+const selectedMetric = ref('all')
 
 let chart: EChartsType | null = null
 let observer: ResizeObserver | null = null
@@ -48,6 +49,10 @@ function buildOption(): Record<string, unknown> {
   const paper = cssColor('--paper', '#d5cdb8')
   const seal = cssColor('--seal', '#a8342c')
   const wash = cssColor('--wash', '#5c6660')
+  const visibleSeries =
+    selectedMetric.value === 'all'
+      ? SERIES
+      : SERIES.filter((series) => series.name === selectedMetric.value)
   const reduced =
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
@@ -127,7 +132,7 @@ function buildOption(): Record<string, unknown> {
       axisTick: { show: false },
       splitLine: { lineStyle: { color: line, type: 'dashed', opacity: 0.32 } },
     },
-    series: SERIES.map((series, index) => ({
+    series: visibleSeries.map((series, index) => ({
       name: series.name,
       type: 'bar',
       data: series.values,
@@ -143,6 +148,14 @@ function buildOption(): Record<string, unknown> {
       },
     })),
   }
+}
+
+const metrics = computed(() => ['all', ...SERIES.map((series) => series.name)])
+const metricLabel = (metric: string): string => (metric === 'all' ? '三项合览' : metric)
+
+function selectMetric(metric: string): void {
+  selectedMetric.value = metric
+  chart?.setOption(buildOption(), { notMerge: true })
 }
 
 function mountChart(): void {
@@ -180,6 +193,19 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="climate-chart">
+    <div class="climate-chart__filters" role="group" aria-label="聚焦查看风险指标">
+      <button
+        v-for="metric in metrics"
+        :key="metric"
+        type="button"
+        class="climate-chart__filter"
+        :aria-pressed="selectedMetric === metric"
+        :class="{ 'climate-chart__filter--active': selectedMetric === metric }"
+        @click="selectMetric(metric)"
+      >
+        {{ metricLabel(metric) }}
+      </button>
+    </div>
     <div
       ref="chartEl"
       class="climate-chart__canvas"
@@ -224,6 +250,38 @@ onBeforeUnmount(() => {
   flex: 1;
 }
 
+.climate-chart__filters {
+  position: absolute;
+  z-index: 1;
+  top: clamp(58px, 6vh, 76px);
+  left: clamp(64px, 8vw, 106px);
+  right: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 5px;
+}
+.climate-chart__filters button {
+  padding: 4px 9px;
+  border: 1px solid color-mix(in oklab, var(--line) 40%, transparent);
+  border-radius: 20px;
+  color: var(--ink-soft);
+  background: color-mix(in oklab, var(--paper) 82%, transparent);
+  font: 11px var(--font-kai);
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition:
+    background 180ms,
+    border-color 180ms,
+    color 180ms;
+}
+.climate-chart__filters button:hover,
+.climate-chart__filters button.climate-chart__filter--active {
+  border-color: var(--seal);
+  color: var(--seal);
+  background: color-mix(in oklab, var(--paper) 96%, white);
+}
+
 .climate-chart__source {
   margin-top: 4px;
   padding-right: 8px;
@@ -233,5 +291,17 @@ onBeforeUnmount(() => {
   letter-spacing: 0.1em;
   text-align: right;
   color: color-mix(in oklab, var(--ink-soft) 72%, transparent);
+}
+
+@media (max-width: 720px) {
+  .climate-chart__filters {
+    top: 60px;
+    left: 10px;
+    justify-content: flex-start;
+  }
+  .climate-chart__filters button {
+    padding: 3px 6px;
+    font-size: 10px;
+  }
 }
 </style>
