@@ -42,7 +42,14 @@ describe('App', () => {
     expect(wrapper.findAll('.painting__canvas')).toHaveLength(1)
     expect(wrapper.findAll('.painting__hotspot')).toHaveLength(4)
 
-    // 第二段是 ECharts 数据录
+    // 第二段默认呈现有来源的灾情记录，也可切换到研究示意图
+    expect(wrapper.text()).toContain('13,054')
+    expect(wrapper.text()).toContain('38,107')
+    expect(wrapper.text()).toContain('411.8')
+    expect(wrapper.text()).toContain('150')
+    expect(wrapper.find('.climate-chart__canvas').exists()).toBe(false)
+    await wrapper.get('.climate-chart__views button:nth-child(2)').trigger('click')
+    await flushPromises()
     expect(wrapper.find('.climate-chart__canvas').exists()).toBe(true)
     expect(wrapper.text()).toContain('研究示意值')
     expect(wrapper.findAll('.climate-chart__filter')).toHaveLength(4)

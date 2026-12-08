@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { BarChart } from 'echarts/charts'
 import {
@@ -22,6 +22,7 @@ echarts.use([
 ])
 
 const chartEl = ref<HTMLElement | null>(null)
+const view = ref<'records' | 'scenario'>('records')
 const selectedMetric = ref('all')
 
 let chart: EChartsType | null = null
@@ -57,6 +58,120 @@ function buildOption(): Record<string, unknown> {
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const chartWidth = chartEl.value?.getBoundingClientRect().width ?? 0
+  const narrowChart = chartWidth <= 520
+
+  if (view.value === 'records') {
+    const records = [
+      { name: '养殖受灾面积', value: 87, displayValue: '13,054 公顷', scale: '刻度上限 15,000 公顷', context: '广东省 · 2023 年台风、洪涝', source: '2024 中国渔业统计年鉴' },
+      { name: '水产品损失', value: 95, displayValue: '38,107 吨', scale: '刻度上限 40,000 吨', context: '广东省 · 2023 年台风、洪涝', source: '2024 中国渔业统计年鉴' },
+      { name: '伦教累计雨量', value: 82, displayValue: '411.8 毫米', scale: '刻度上限 500 毫米', context: '顺德 · 2023 年 9 月 7—8 日', source: '南方+' },
+      { name: '居民安全转移', value: 75, displayValue: '150 人', scale: '刻度上限 200 人', context: '大汕岛 · 2024 年 6 月防汛', source: '南方+' },
+    ]
+
+    return {
+      animation: !reduced,
+      animationDuration: 720,
+      animationEasing: 'cubicOut',
+      grid: {
+        top: narrowChart ? 76 : 72,
+        right: narrowChart ? 88 : 124,
+        bottom: 42,
+        left: narrowChart ? 88 : 112,
+        containLabel: false,
+      },
+      title: {
+        text: '公开灾情与应急记录',
+        subtext: '广东省年度统计与地方事件 · 条形长度按各项独立刻度显示',
+        left: 8,
+        top: 4,
+        textStyle: {
+          color: ink,
+          fontFamily: '魏晋楷体, STKaiti, KaiTi, serif',
+          fontSize: narrowChart ? 17 : 20,
+          fontWeight: 500,
+        },
+        subtextStyle: {
+          color: inkSoft,
+          fontFamily: '魏晋楷体, STKaiti, KaiTi, serif',
+          fontSize: 11,
+          letterSpacing: 2,
+        },
+      },
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(75, 83, 73, 0.09)' } },
+        backgroundColor: paper,
+        borderColor: line,
+        borderWidth: 1,
+        textStyle: {
+          color: ink,
+          fontFamily: '魏晋楷体, STKaiti, KaiTi, serif',
+          fontSize: narrowChart ? 10 : 12,
+        },
+        formatter: (params: unknown) => {
+          const point = Array.isArray(params) ? params[0] : params
+          if (typeof point !== 'object' || point === null) return ''
+          const data = 'data' in point ? point.data : null
+          if (typeof data !== 'object' || data === null || !('context' in data)) return ''
+          const fields = data as Record<string, unknown>
+          const lines = ['name', 'displayValue', 'scale', 'context', 'source'].map((key) => {
+            const value = fields[key]
+            return typeof value === 'string' ? value : ''
+          })
+          return lines.filter(Boolean).join('<br/>')
+        },
+      },
+      xAxis: {
+        type: 'value',
+        min: 0,
+        max: 100,
+        interval: 25,
+        axisLabel: {
+          color: inkSoft,
+          fontFamily: '魏晋楷体, STKaiti, KaiTi, serif',
+          fontSize: 10,
+          formatter: '{value}%',
+        },
+        axisLine: { lineStyle: { color: line } },
+        axisTick: { show: false },
+        splitLine: { lineStyle: { color: line, type: 'dashed', opacity: 0.32 } },
+      },
+      yAxis: {
+        type: 'category',
+        data: records.map((record) => record.name),
+        inverse: true,
+        axisLabel: {
+          color: inkSoft,
+          fontFamily: '魏晋楷体, STKaiti, KaiTi, serif',
+          fontSize: 12,
+          margin: 16,
+        },
+        axisLine: { show: false },
+        axisTick: { show: false },
+      },
+      series: [{
+        type: 'bar',
+        barMaxWidth: 26,
+        data: records.map((record) => ({
+          ...record,
+          itemStyle: { color: seal, borderRadius: [0, 13, 13, 0], opacity: 0.9 },
+          label: {
+            show: true,
+            position: 'right',
+            distance: 10,
+            formatter: record.displayValue,
+            color: ink,
+            fontFamily: 'Georgia, serif',
+            fontSize: narrowChart ? 11 : 13,
+          },
+        })),
+        showBackground: true,
+        backgroundStyle: { color: 'rgba(128, 123, 101, 0.08)', borderRadius: 13 },
+        emphasis: { itemStyle: { opacity: 1 } },
+      }],
+    }
+  }
 
   return {
     animation: !reduced,
@@ -66,7 +181,7 @@ function buildOption(): Record<string, unknown> {
     grid: { top: 78, right: 24, bottom: 50, left: 54, containLabel: false },
     title: {
       text: '极端情境风险对照',
-      subtext: '风险指数 / 研究示意值',
+      subtext: '风险指数 / 0—100',
       left: 8,
       top: 4,
       textStyle: {
@@ -158,6 +273,10 @@ function selectMetric(metric: string): void {
   chart?.setOption(buildOption(), { notMerge: true })
 }
 
+function selectView(nextView: 'records' | 'scenario'): void {
+  view.value = nextView
+}
+
 function mountChart(): void {
   const element = chartEl.value
   if (element === null || chart !== null) return
@@ -175,12 +294,20 @@ function resizeChart(): void {
 }
 
 onMounted(() => {
-  mountChart()
-
   if (typeof ResizeObserver !== 'undefined') {
     observer = new ResizeObserver(resizeChart)
-    if (chartEl.value !== null) observer.observe(chartEl.value)
   }
+  mountChart()
+  if (chartEl.value !== null) observer?.observe(chartEl.value)
+})
+
+watch(view, async () => {
+  await nextTick()
+  observer?.disconnect()
+  chart?.dispose()
+  chart = null
+  mountChart()
+  if (chartEl.value !== null) observer?.observe(chartEl.value)
 })
 
 onBeforeUnmount(() => {
@@ -193,26 +320,67 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="climate-chart">
-    <div class="climate-chart__filters" role="group" aria-label="聚焦查看风险指标">
+    <div class="climate-chart__views" role="tablist" aria-label="数据浏览方式">
       <button
-        v-for="metric in metrics"
-        :key="metric"
         type="button"
-        class="climate-chart__filter"
-        :aria-pressed="selectedMetric === metric"
-        :class="{ 'climate-chart__filter--active': selectedMetric === metric }"
-        @click="selectMetric(metric)"
+        role="tab"
+        :aria-selected="view === 'records'"
+        :class="{ 'climate-chart__view--active': view === 'records' }"
+        @click="selectView('records')"
       >
-        {{ metricLabel(metric) }}
+        公开记录
+      </button>
+      <button
+        type="button"
+        role="tab"
+        :aria-selected="view === 'scenario'"
+        :class="{ 'climate-chart__view--active': view === 'scenario' }"
+        @click="selectView('scenario')"
+      >
+        风险情境
       </button>
     </div>
-    <div
-      ref="chartEl"
-      class="climate-chart__canvas"
-      role="img"
-      aria-label="常态、强降雨和复合灾害三种假设情境下的风险指数对照。研究示意值，不代表实测灾情或厄尔尼诺类型预测。"
-    />
-    <p class="climate-chart__source">研究示意值 · 非实测或预测 · 气象与灾损数据来源待补</p>
+
+    <section
+      v-if="view === 'records'"
+      class="climate-chart__records"
+      role="tabpanel"
+      aria-label="公开记录条形图"
+    >
+      <div class="climate-chart__viewport" role="region" tabindex="0" aria-label="横向滚动查看公开记录图表">
+        <div ref="chartEl" class="climate-chart__canvas" role="img" aria-label="公开灾情与应急记录条形图，显示广东省养殖受灾面积和水产品损失、伦教累计雨量与大汕岛居民转移人数。每项按独立刻度展示，数值标签标明单位。" />
+      </div>
+    </section>
+
+    <section
+      v-else
+      class="climate-chart__scenario-panel"
+      role="tabpanel"
+      aria-label="风险情境示意图"
+    >
+      <div class="climate-chart__filters" role="group" aria-label="聚焦查看风险指标">
+        <button
+          v-for="metric in metrics"
+          :key="metric"
+          type="button"
+          class="climate-chart__filter"
+          :aria-pressed="selectedMetric === metric"
+          :class="{ 'climate-chart__filter--active': selectedMetric === metric }"
+          @click="selectMetric(metric)"
+        >
+          {{ metricLabel(metric) }}
+        </button>
+      </div>
+      <div class="climate-chart__viewport" role="region" tabindex="0" aria-label="横向滚动查看风险情境图表">
+        <div
+          ref="chartEl"
+          class="climate-chart__canvas"
+          role="img"
+          aria-label="常态、强降雨和复合灾害三种假设情境下的风险指数对照。研究示意值，不代表实测灾情或厄尔尼诺类型预测。"
+        />
+      </div>
+      <p class="climate-chart__source">风险指数为相对值 · 用于情境间对照</p>
+    </section>
   </div>
 </template>
 
@@ -244,22 +412,68 @@ onBeforeUnmount(() => {
     0 12px 44px color-mix(in oklab, var(--ink) 14%, transparent);
 }
 
-.climate-chart__canvas {
+.climate-chart__viewport {
   width: 100%;
+  min-width: 0;
   min-height: 0;
   flex: 1;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.climate-chart__canvas {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  flex: 1;
+}
+.climate-chart__scenario-panel {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
 }
 
+.climate-chart__views {
+  position: relative;
+  z-index: 2;
+  align-self: flex-end;
+  display: flex;
+  gap: 4px;
+  flex: 0 0 auto;
+  margin: 0 2px 5px 0;
+  padding: 3px;
+  border: 1px solid color-mix(in oklab, var(--line) 36%, transparent);
+  border-radius: 20px;
+  background: color-mix(in oklab, var(--paper) 84%, transparent);
+}
+.climate-chart__views button {
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 16px;
+  color: var(--ink-soft);
+  background: transparent;
+  font: 12px var(--font-kai);
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+.climate-chart__views button.climate-chart__view--active {
+  color: var(--paper);
+  background: var(--ink-soft);
+}
+.climate-chart__records {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(26px, 4vh, 48px) clamp(10px, 1.8vw, 24px) 10px;
+}
 .climate-chart__filters {
-  position: absolute;
-  z-index: 1;
-  top: clamp(58px, 6vh, 76px);
-  left: clamp(64px, 8vw, 106px);
-  right: 12px;
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 5px;
+  margin: 0 4px 5px;
 }
 .climate-chart__filters button {
   padding: 4px 9px;
@@ -294,14 +508,30 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 720px) {
+  .climate-chart__views button {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+  .climate-chart__viewport {
+    overscroll-behavior-x: contain;
+    touch-action: pan-x pan-y;
+    scrollbar-color: color-mix(in oklab, var(--seal) 54%, transparent) transparent;
+    scrollbar-width: thin;
+  }
+  .climate-chart__canvas {
+    width: 640px;
+    min-width: 640px;
+    max-width: none;
+    flex: none;
+  }
   .climate-chart__filters {
-    top: 60px;
-    left: 10px;
-    justify-content: flex-start;
+    justify-content: flex-end;
+    gap: 4px;
+    margin: 0 4px 5px;
   }
   .climate-chart__filters button {
-    padding: 3px 6px;
-    font-size: 10px;
+    padding: 3px 7px;
+    font-size: 9px;
   }
 }
 </style>

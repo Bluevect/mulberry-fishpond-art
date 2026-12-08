@@ -13,7 +13,7 @@ defineProps<{ chapter: Chapter; index: number; active?: boolean }>()
       <div class="data-chapter__heading" aria-label="灾情风险录">
         <span class="data-chapter__kicker">灾情风险录</span>
         <span class="data-chapter__rule" aria-hidden="true" />
-        <span class="data-chapter__method">以三种天气情境对照</span>
+        <span class="data-chapter__method">公开记录与风险推演</span>
       </div>
       <ClimateRiskChart class="data-chapter__chart" />
     </div>
@@ -26,7 +26,9 @@ defineProps<{ chapter: Chapter; index: number; active?: boolean }>()
   grid-template-columns: auto minmax(0, 1fr);
   gap: clamp(20px, 2.6vw, 46px);
   align-items: stretch;
+  width: min(100%, var(--paper-w));
   height: 100%;
+  margin-inline: auto;
   padding: clamp(28px, 5vh, 58px) clamp(28px, 3.6vw, 64px);
 }
 
@@ -68,5 +70,51 @@ defineProps<{ chapter: Chapter; index: number; active?: boolean }>()
 .data-chapter__chart {
   min-width: 0;
   min-height: 0;
+}
+
+@media (max-width: 720px) {
+  .data-chapter {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: clamp(6px, 2vw, 12px);
+    padding: clamp(14px, 3.5vw, 24px) clamp(14px, 4vw, 26px);
+  }
+
+  .data-chapter__heading {
+    align-items: center;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .data-chapter__kicker,
+  .data-chapter__method {
+    writing-mode: horizontal-tb;
+    text-orientation: mixed;
+  }
+
+  .data-chapter__kicker {
+    font-size: clamp(1rem, 4vw, 1.3rem);
+    letter-spacing: 0.12em;
+  }
+
+  .data-chapter__rule {
+    width: clamp(24px, 8vw, 48px);
+    height: 1px;
+    margin: 0 0.75em;
+    flex: 0 0 auto;
+  }
+
+  .data-chapter__method {
+    font-size: clamp(0.65rem, 2.2vw, 0.78rem);
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+
+  .data-chapter__chart {
+    width: 100%;
+    height: 100%;
+  }
 }
 </style>
