@@ -1,4 +1,4 @@
-/**
+﻿/**
  * 长卷的「骨架参数」：每页占多宽、什么色温、用什么主题色。
  *
  * **这里不放内容。** 图、文字、弹窗说明都直接写在各自的页面组件里
@@ -49,8 +49,8 @@ export interface Chapter {
 
 /** 「灾后灰蓝」——卷首，风雨未至或刚过。 */
 const STORM: Palette = {
-  paper: '#cbd2cc',
-  paperDeep: '#a5b0aa',
+  paper: '#e6e0ce',
+  paperDeep: '#c5bea7',
   wash: '#53666a',
   ink: '#1b2628',
   inkSoft: '#46565a',
@@ -59,8 +59,8 @@ const STORM: Palette = {
 
 /** 桑基：桑叶绿开始占据画面。 */
 const MULBERRY: Palette = {
-  paper: '#ced2b3',
-  paperDeep: '#a7ad88',
+  paper: '#e2dfca',
+  paperDeep: '#bebf9f',
   wash: '#53634b',
   ink: '#1a251c',
   inkSoft: '#3e4d39',
@@ -153,3 +153,4 @@ export function themeAt(focus: number, list: readonly Chapter[] = chapters): The
 
   return { palette: last.palette, tone: last.tone }
 }
+

@@ -47,6 +47,13 @@ const props = defineProps<{
   chapters: readonly Chapter[]
 }>()
 
+function turnScroll(direction: number): void {
+  window.scrollBy({
+    top: direction * window.innerHeight * 0.75,
+    behavior: reducedMotion.value ? 'instant' : 'smooth',
+  })
+}
+
 const rootEl = ref<HTMLElement | null>(null)
 const stageEl = ref<HTMLElement | null>(null)
 const bandEl = ref<HTMLElement | null>(null)
@@ -70,8 +77,7 @@ const { activeIndex, reducedMotion } = useHandscrollProgress(
 </script>
 
 <template>
-  <!-- aria-labelledby 指向页面里视觉隐藏的 h1（见 ScrollStoryView），
-       长卷本身没有可读文字，靠它给读屏一个区域名。 -->
+  <!-- 通过页面主标题为读屏提供画卷区域名称。 -->
   <section
     ref="rootEl"
     class="handscroll"
@@ -79,6 +85,11 @@ const { activeIndex, reducedMotion } = useHandscrollProgress(
     :data-motion="reducedMotion ? 'reduced' : 'full'"
   >
     <div ref="stageEl" class="handscroll__stage">
+      <header class="handscroll__heading">
+        <span class="handscroll__collection">岭南风物 · 生态长卷</span>
+        <span class="handscroll__name">水盈与韧性</span>
+        <span class="handscroll__location">广东 · 顺德 · 大汕岛</span>
+      </header>
       <!-- 墨色氛围底：桌面 / 空气的暗部，用主题的 wash、ink、paper 混出来 -->
       <div class="handscroll__sky" aria-hidden="true" />
 
@@ -118,6 +129,11 @@ const { activeIndex, reducedMotion } = useHandscrollProgress(
       <div class="handscroll__seal">
         <SealMark />
       </div>
+      <nav class="handscroll__navigation" aria-label="画卷翻阅">
+        <button type="button" aria-label="向卷首翻阅" @click="turnScroll(-1)">←</button>
+        <span>缓缓展卷 <i /> 点朱印 · 读风物</span>
+        <button type="button" aria-label="向卷尾翻阅" @click="turnScroll(1)">→</button>
+      </nav>
     </div>
 
     <!-- 首次进入的阅读提示：收起时是左上角一枚说明图标 -->
@@ -154,6 +170,93 @@ const { activeIndex, reducedMotion } = useHandscrollProgress(
   --silk-edge: clamp(5px, 0.7vw, 12px);
   /* 画心边缘的暗角 / 投影宽度 */
   --edge-shade: clamp(16px, 2.6vh, 44px);
+}
+
+.handscroll__heading {
+  position: absolute;
+  z-index: 40;
+  top: 5%;
+  left: 11%;
+  right: 11%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #d8d5bf;
+}
+.handscroll__collection,
+.handscroll__location {
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  opacity: 0.6;
+}
+.handscroll__name {
+  font-size: clamp(20px, 2vw, 30px);
+  letter-spacing: 0.5em;
+  font-weight: 400;
+}
+.handscroll__navigation {
+  position: absolute;
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  color: #d8d5bf;
+  white-space: nowrap;
+}
+.handscroll__navigation button {
+  border: 1px solid #d8d5bf44;
+  border-radius: 50%;
+  background: transparent;
+  width: 38px;
+  height: 38px;
+  color: inherit;
+  cursor: pointer;
+  font-size: 18px;
+}
+.handscroll__navigation button:hover {
+  background: #d8d5bf22;
+  border-color: #d8d5bf;
+}
+.handscroll__navigation span {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  opacity: 0.7;
+}
+.handscroll__navigation i {
+  display: inline-block;
+  width: 26px;
+  height: 1px;
+  vertical-align: middle;
+  background: #d8d5bf66;
+  margin: 0 12px;
+}
+@media (max-width: 720px) {
+  .handscroll__location,
+  .handscroll__collection {
+    display: none;
+  }
+  .handscroll__heading {
+    justify-content: center;
+    top: 8%;
+  }
+  .handscroll__navigation {
+    gap: 12px;
+  }
+}
+@media (max-height: 480px) {
+  .handscroll__heading {
+    top: 3%;
+  }
+  .handscroll__navigation {
+    bottom: 2%;
+  }
+  .handscroll__navigation button {
+    width: 28px;
+    height: 28px;
+  }
 }
 
 /* ---- sticky 视口 --------------------------------------------------------- */

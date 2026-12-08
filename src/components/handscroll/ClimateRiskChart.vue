@@ -26,7 +26,7 @@ const chartEl = ref<HTMLElement | null>(null)
 let chart: EChartsType | null = null
 let observer: ResizeObserver | null = null
 
-const SCENARIOS = ['寻常雨季', '中部型厄尔尼诺', '东部型厄尔尼诺']
+const SCENARIOS = ['常态情境', '强降雨情境', '复合灾害情境']
 
 const SERIES = [
   { name: '塘基漫溢', values: [24, 56, 84] },
@@ -184,9 +184,9 @@ onBeforeUnmount(() => {
       ref="chartEl"
       class="climate-chart__canvas"
       role="img"
-      aria-label="三种天气情境下的塘基漫溢、缺氧翻塘与补苗成本风险指数对照图。研究示意值，具体数据来源待补。"
+      aria-label="常态、强降雨和复合灾害三种假设情境下的风险指数对照。研究示意值，不代表实测灾情或厄尔尼诺类型预测。"
     />
-    <p class="climate-chart__source">研究示意值 · 气象与灾损数据来源待补</p>
+    <p class="climate-chart__source">研究示意值 · 非实测或预测 · 气象与灾损数据来源待补</p>
   </div>
 </template>
 

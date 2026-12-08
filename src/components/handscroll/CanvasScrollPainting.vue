@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import InkLandscape from './InkLandscape.vue'
 
 import { paintingHotspots, type FieldNote, type PaintingHotspot } from '@/data/story'
 
@@ -1370,6 +1371,7 @@ onBeforeUnmount(() => {
 <template>
   <div ref="rootEl" class="painting" @click="handleSurfaceClick">
     <canvas ref="canvasEl" class="painting__canvas" aria-hidden="true" />
+    <InkLandscape />
 
     <button
       v-for="hotspot in paintingHotspots"
@@ -1443,6 +1445,7 @@ onBeforeUnmount(() => {
 .painting__canvas {
   width: 100%;
   height: 100%;
+  opacity: 0.12;
 }
 
 .painting__hotspot {

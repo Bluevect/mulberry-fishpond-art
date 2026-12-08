@@ -1,8 +1,8 @@
-# 长卷实现契约
+﻿# 长卷实现契约
 
 当前版本按最新需求改为「一图到底，文在卷尾」，并保留生态循环交互：
 
-- 页面不再渲染实景图片，也不使用 `<img>` 或 `new Image()`；由 `CanvasScrollPainting.vue` 直接绘制一张连续素描长卷。
+- 使用 public/assets 中五张更新后的实景图，由 InkLandscape.vue 拼接成连续水墨长卷；CanvasScrollPainting.vue 保留淡墨底稿与四个点位。
 - 图与图之间不插正文。图上只保留四个朱砂点位，点击弹出对应图注。
 - 画卷之后接一段 ECharts 灾情风险图，最后以竖排题跋收卷。
 - 数据图与卷尾之间保留桑基鱼塘 Canvas，可点选桑、蚕、鱼、泥并查看物质回环说明。
@@ -32,7 +32,7 @@ colophon -> ChapterColophon.vue
 
 `src/components/handscroll/CanvasScrollPainting.vue` 负责全部画面绘制：
 
-1. 不读取任何图片文件，直接用路径、椭圆、矩形和贝塞尔曲线构造场景。
+1. InkLandscape.vue 按 5.png、1.png、4.png、2.png、3.jpg 的顺序拼接实景。SVG 色阶与轻微位移模拟淡墨笔触，CSS 蒙版柔化接缝，纸色正片叠底统一画面。提供原图对照按钮；薄雾和水纹动画尊重减少动态效果设置。底层 Canvas 用路径、椭圆、矩形和贝塞尔曲线构造淡墨背景。
 2. 三段内容连续铺在同一张 canvas 上：
    - 左侧：水网、塘基、桑树、村舍、飞鸟与鱼塘格网；
    - 中段：台风云层、雨线、漫水塘面、翻塘鱼群、芦草与缺口塘基；
@@ -70,7 +70,7 @@ export interface PaintingHotspot extends FieldNote {
 
 `src/components/handscroll/ClimateRiskChart.vue` 使用 ECharts 6 的模块化引入，只注册柱状图、坐标轴、图例、提示和 Canvas renderer。
 
-- 三个情境：寻常雨季、中部型厄尔尼诺、东部型厄尔尼诺。
+- 三个假设情境：常态、强降雨、复合灾害；不使用未经验证的厄尔尼诺类型风险排序。
 - 三个指标：塘基漫溢、缺氧翻塘、补苗成本压力。
 - 纵轴为 0–100 的风险指数；当前值明确标为「研究示意值」，正式数据来源待补。
 - 颜色从舞台根节点的 CSS 变量读取，跟随长卷冷暖变化。
@@ -159,3 +159,4 @@ progress = travel / (unrollScroll + panScroll)
 - 画卷点位坐标在 `src/data/story.ts`。
 - Canvas 的墨色、水纹、纸雾和拼缝参数在 `CanvasScrollPainting.vue`。
 - 图表示意数值与场景标签在 `ClimateRiskChart.vue`。
+
